@@ -1,0 +1,35 @@
+name: Verify public Windows release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version without the v prefix
+        required: true
+      zip_sha256:
+        description: SHA-256 of the locally verified Windows ZIP
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download and verify public ZIP
+        env:
+          VERSION: ${{ inputs.version }}
+          EXPECTED_SHA: ${{ inputs.zip_sha256 }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$EXPECTED_SHA" =~ ^[0-9a-f]{64}$ ]]
+          name="Tuketici-Belge-Dosyasi-$VERSION-Windows-x64-cevrimdisi.zip"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/v$VERSION"
+          curl --fail --silent --show-error --location --retry 2 --max-time 180 \
+            "$base/$name" --output "$name" --write-out 'ZIP HTTP %{http_code}, %{size_download} bytes\n'
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 \
+            "$base/$name.sha256" --output "$name.sha256"
+          printf '%s  %s\n' "$EXPECTED_SHA" "$name" | diff --strip-trailing-cr - "$name.sha256"
+          sha256sum --check "$name.sha256"
+          printf 'SHA-256 %s\n' "$EXPECTED_SHA"
