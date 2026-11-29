@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="local-token" content="__LOCAL_TOKEN__">
+  <meta name="ocr-threshold" content="__OCR_THRESHOLD__">
+  <title>Tüketici belge dosyası</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">İçeriğe geç</a>
+  <header class="mast"><div class="wrap mast-content">
+    <div class="identity"><span aria-hidden="true" class="mark"></span><span>Tüketici belge dosyası</span></div>
+    <div class="local"><span aria-hidden="true"></span> Yerel çalışma</div>
+  </div></header>
+  <main id="main" class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Belge dosyanız</h1>
+      <p>Fiş, fatura, servis fişi ve yazışmaları kaynaklarıyla birlikte düzenleyin.</p>
+      <div class="actions">
+        <button type="button" id="import-button" class="secondary">JSON dosyası aç</button>
+        <button type="button" id="save" class="secondary">Taslağı JSON olarak kaydet</button>
+        <input type="file" id="import" accept=".json,application/json" hidden>
+      </div>
+      <p class="small">Sayfayı kapatmadan önce taslağınızı kaydedin. JSON, özgün belgeleri içermez.</p>
+    </section>
+    <p id="feedback" role="status" tabindex="-1" hidden></p>
+    <section class="card" aria-labelledby="documents-heading">
+      <h2 id="documents-heading">Belgeler</h2>
+      <label for="title">Dosya başlığı</label>
+      <input id="title" maxlength="150" value="Tüketici belge dosyası">
+      <form id="document-form" class="subsection">
+        <div class="columns">
+          <div><label for="file">Özgün dosya</label><input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt">
+          <p class="small">PDF, PNG, JPG veya UTF-8 TXT · en fazla 12 MiB</p></div>
+          <div><label for="type">Belge türü</label><select id="type" required></select></div>
+        </div>
+        <label for="origin">Belgenin kökeni <span class="optional">(isteğe bağlı)</span></label>
+        <input id="origin" maxlength="500" placeholder="Örneğin satıcının gönderdiği e-posta">
+        <details>
+          <summary>Belge henüz elimde yok</summary>
+          <label for="expected-name">Beklenen dosya adı</label>
+          <input id="expected-name" maxlength="180" placeholder="Örneğin dekont.pdf">
+        </details>
+        <button class="secondary">Belgeyi ekle</button>
+      </form>
+      <div id="documents"></div>
+    </section>
+    <div class="workbench">
+      <section class="card" aria-labelledby="findings-heading">
+        <h2 id="findings-heading">Olaylar ve tutarlar</h2>
+        <form id="finding-form">
+          <label for="event">Olay adı</label>
+          <input id="event" required list="events" maxlength="150" aria-describedby="event-tip">
+          <datalist id="events"></datalist>
+          <p class="small" id="event-tip">Aynı olaya ait farklı kaynaklarda aynı olay adını kullanın.</p>
+          <div class="columns">
+            <div><label for="date">Tarih</label><input id="date" type="date" lang="tr"></div>
+            <div><label for="amount">Tutar (TL)</label><input id="amount" inputmode="decimal" maxlength="24" placeholder="950,00"></div>
+          </div>
+          <label for="note">Not</label><textarea id="note" maxlength="500" rows="2"></textarea>
+          <label for="source">Dayanak</label><select id="source"></select>
+          <div id="locator" hidden>
+            <p id="ocr-reading" class="ocr-reading" aria-live="polite" hidden></p>
+            <div id="pages" class="columns">
+              <div><label for="page">Sayfa</label><input id="page" type="number" min="1" max="100000"></div>
+              <div><label for="line">Metin satırı</label><input id="line" type="number" min="1" max="100000"></div>
+            </div>
+            <fieldset id="region" hidden>
+              <legend>Kaynak bölgesi (%)</legend>
+              <p class="small">Okuma alanını işaretlemek için önizlemede iki köşeye tıklayın veya yüzdeleri yazın.</p>
+              <div class="coordinates">
+                <label>Sol<input type="number" min="0" max="100" step="any"></label>
+                <label>Üst<input type="number" min="0" max="100" step="any"></label>
+                <label>Genişlik<input type="number" min="0" max="100" step="any"></label>
+                <label>Yükseklik<input type="number" min="0" max="100" step="any"></label>
+              </div>
+            </fieldset>
+            <label for="quote">Özgün belgedeki ibare</label>
+            <textarea id="quote" maxlength="500" rows="2" aria-describedby="quote-tip"></textarea>
+            <p class="small" id="quote-tip">PDF veya TXT için satır ya da ibare girin.</p>
+          </div>
+          <div class="actions"><button id="add-finding">Kaydı ekle</button>
+          <button type="button" class="secondary" id="cancel-finding" hidden>Düzenlemeyi bırak</button></div>
+        </form>
+        <ul id="findings" class="records"></ul>
+      </section>
+      <aside class="card" aria-labelledby="source-heading">
+        <h2 id="source-heading">Kaynağı incele</h2>
+        <div id="source-view"><p class="small">Bir dayanak belgesi seçin.</p></div>
+        <p id="combined-settings" class="small" hidden>Bu sayfada kayıtlı köşeler ve satır noktaları birlikte kullanılıyor.</p>
+        <div id="perspective-controls" hidden>
+          <button type="button" id="perspective-open" class="secondary" aria-expanded="false"
+            aria-controls="perspective-form">Köşeleri elle seç</button>
+          <form id="perspective-form" hidden>
+            <div id="perspective-page-field">
+              <label for="perspective-page">Düzeltilecek PDF sayfası</label>
+              <input id="perspective-page" type="number" min="1" max="100">
+            </div>
+            <p class="small">Özgün görüntüde sırasıyla sol üst, sağ üst, sağ alt ve sol alt köşeye tıklayın. Yüzdeleri klavyeyle de girebilirsiniz.</p>
+            <div id="perspective-coordinates" class="perspective-grid">
+              <label>Sol üst X (%) <input type="number" min="0" max="100" step="any" required></label>
+              <label>Sol üst Y (%) <input type="number" min="0" max="100" step="any" required></label>
+              <label>Sağ üst X (%) <input type="number" min="0" max="100" step="any" required></label>
+              <label>Sağ üst Y (%) <input type="number" min="0" max="100" step="any" required></label>
+              <label>Sağ alt X (%) <input type="number" min="0" max="100" step="any" required></label>
+              <label>Sağ alt Y (%) <input type="number" min="0" max="100" step="any" required></label>
+              <label>Sol alt X (%) <input type="number" min="0" max="100" step="any" required></label>
+              <label>Sol alt Y (%) <input type="number" min="0" max="100" step="any" required></label>
+            </div>
+            <p id="perspective-status" class="small" aria-live="polite"></p>
+            <div class="actions">
+              <button id="perspective-apply" type="submit">Köşelerle yeniden oku</button>
+              <button id="perspective-clear" type="button" class="secondary">Seçimi temizle</button>
+              <button id="perspective-remove" type="button" class="secondary" hidden>Otomatik algılamaya dön</button>
+              <button id="perspective-close" type="button" class="secondary">Kapat</button>
+            </div>
+          </form>
+        </div>
+        <div id="dewarp-controls" hidden>
+          <button type="button" id="dewarp-open" class="secondary" aria-expanded="false"
+            aria-controls="dewarp-form">Metin satırlarını elle düzleştir</button>
+          <form id="dewarp-form" hidden>
+            <div id="dewarp-page-field">
+              <label for="dewarp-page">Düzleştirilecek PDF sayfası</label>
+              <input id="dewarp-page" type="number" min="1" max="100">
+            </div>
+            <p class="small">En az iki metin satırını yukarıdan aşağıya izleyin. Her satırda harflerin oturduğu çizgiye soldan sağa 3–10 nokta koyun. Kayıtlı köşeler varsa noktaları dört köşenin içinde seçin.</p>
+            <label for="dewarp-line">Nokta eklenecek satır</label>
+            <select id="dewarp-line"></select>
+            <details id="dewarp-keyboard">
+              <summary>Noktaları klavyeyle gir</summary>
+              <div id="dewarp-coordinates" class="perspective-grid"></div>
+            </details>
+            <p id="dewarp-status" class="small" aria-live="polite"></p>
+            <div class="actions">
+              <button id="dewarp-add-line" type="button" class="secondary">Satır ekle</button>
+              <button id="dewarp-delete-line" type="button" class="secondary">Bu satırı sil</button>
+              <button id="dewarp-add-point" type="button" class="secondary">Nokta ekle</button>
+              <button id="dewarp-delete-point" type="button" class="secondary">Son noktayı sil</button>
+            </div>
+            <div class="actions dewarp-actions">
+              <button id="dewarp-apply" type="submit">Düzleştir ve yeniden oku</button>
+              <button id="dewarp-remove" type="button" class="secondary" hidden>Satır düzleştirmesini kaldır</button>
+              <button id="dewarp-close" type="button" class="secondary">Kapat</button>
+            </div>
+          </form>
+        </div>
+        <figure id="image-frame" hidden>
+          <figcaption id="raster-label" class="small"></figcaption>
+          <div class="image-frame">
+            <img id="source-image" alt="">
+            <span id="overlay" hidden aria-hidden="true"></span>
+            <div id="perspective-points" class="source-control-points" aria-hidden="true" hidden></div>
+            <div id="dewarp-points" class="source-control-points" aria-hidden="true" hidden></div>
+          </div>
+        </figure>
+        <div id="candidates"></div>
+      </aside>
+    </div>
+    <div class="workbench bottom">
+      <section class="card" aria-labelledby="difference-heading">
+        <h2 id="difference-heading">Tutar farkları</h2>
+        <form id="difference-form">
+          <label for="difference">Hesap adı</label><input id="difference" maxlength="150" required>
+          <div class="columns">
+            <div><label for="left">Eksilen kayıt</label><select id="left" required></select></div>
+            <div><label for="right">Çıkarılan kayıt</label><select id="right" required></select></div>
+          </div>
+          <button class="secondary">Farkı ekle</button>
+        </form>
+        <ul id="differences" class="records"></ul>
+      </section>
+      <section class="card" aria-labelledby="missing-heading">
+        <h2 id="missing-heading">Eksik girdiler</h2>
+        <form id="missing-form">
+          <label for="missing">Beklenen belge veya bilgi</label>
+          <input id="missing" maxlength="500" required>
+          <button class="secondary">Eksik girdi ekle</button>
+        </form>
+        <ul id="missing-list" class="records"></ul>
+      </section>
+    </div>
+    <section class="card export" aria-labelledby="preview-heading">
+      <h2 id="preview-heading">Kronoloji ve ek paketi</h2>
+      <button type="button" id="review">Önizlemeyi oluştur</button>
+      <div id="report" hidden></div>
+      <div id="approval" class="subsection" hidden>
+        <label class="check"><input id="confirmed" type="checkbox"> Kronolojiyi ve ekleri inceledim. Bu sürümün ZIP paketini onaylıyorum.</label>
+        <button type="button" id="package" disabled>Onaylı ZIP’i indir</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

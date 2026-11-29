@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "title": "Örnek ürün dosyası",
+  "documents": [
+    {
+      "id": "invoice",
+      "name": "ornek-fatura.pdf",
+      "type": "Fatura",
+      "sha256": "af7f7cdc35c6d2b5fe23939afbc5a9bad4ae5d8f29f460a54ee2fa6d3b8d72f1",
+      "origin": "Bu proje için oluşturulmuş sentetik örnek."
+    },
+    {
+      "id": "order",
+      "name": "ornek-siparis.png",
+      "type": "Ekran görüntüsü",
+      "sha256": "b00782d77201f60805f8dd0ad27367f864c407721f20fe9f87bcbb35f7a15380",
+      "origin": "Bu proje için oluşturulmuş sentetik örnek."
+    },
+    {
+      "id": "service",
+      "name": "ornek-servis.txt",
+      "type": "Servis fişi",
+      "sha256": "45b65e9f0ed10fc108f9f787632ece9fe31641dcf916e096adf1db0297e0e6e3",
+      "origin": "Bu proje için oluşturulmuş sentetik örnek."
+    },
+    {
+      "id": "mail",
+      "name": "ornek-yazisma.txt",
+      "type": "Yazışma",
+      "sha256": "9ff2d4e9df8c1c2bae20ebd5f0a8040834df34a055390b77d446f2109416fad7",
+      "origin": "Bu proje için oluşturulmuş sentetik örnek."
+    }
+  ],
+  "findings": [
+    {
+      "id": "purchase-pdf",
+      "event": "Satış",
+      "date": "2026-11-12",
+      "source": {
+        "kind": "document",
+        "document": "invoice",
+        "page": 2,
+        "line": 2,
+        "quote": "Satis tarihi: 12.11.2026"
+      }
+    },
+    {
+      "id": "purchase-png",
+      "event": "Satış",
+      "date": "2026-11-13",
+      "source": {
+        "kind": "document",
+        "document": "order",
+        "region": [
+          0.072,
+          0.44,
+          0.55,
+          0.2
+        ],
+        "quote": "Satış tarihi   13.11.2026"
+      }
+    },
+    {
+      "id": "invoice-total",
+      "event": "Fatura toplamı",
+      "amount": "1250.00",
+      "source": {
+        "kind": "document",
+        "document": "invoice",
+        "page": 2,
+        "line": 3,
+        "quote": "Toplam: 1.250,00 TL"
+      }
+    },
+    {
+      "id": "service-fee",
+      "event": "Servis tutarı",
+      "amount": "950.00",
+      "source": {
+        "kind": "document",
+        "document": "service",
+        "page": 1,
+        "line": 3,
+        "quote": "Servis tutarı: 950,00 TL"
+      }
+    },
+    {
+      "id": "mail-date",
+      "event": "Satıcı yanıtı",
+      "date": "2026-11-18",
+      "source": {
+        "kind": "document",
+        "document": "mail",
+        "page": 1,
+        "line": 2,
+        "quote": "Satıcı yanıtı: 18.11.2026"
+      }
+    },
+    {
+      "id": "statement",
+      "event": "Telefon görüşmesi",
+      "date": "2026-11-15",
+      "note": "Kullanıcının aktardığı görüşme.",
+      "source": {
+        "kind": "statement"
+      }
+    }
+  ],
+  "differences": [
+    {
+      "label": "Fatura toplamı ile servis tutarı arasındaki fark",
+      "left": "invoice-total",
+      "right": "service-fee"
+    }
+  ],
+  "missing": [
+    "Ödeme dekontu örnek dosyaya eklenmedi."
+  ]
+}

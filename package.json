@@ -1,0 +1,11 @@
+{
+  "name": "tuketici-belge-dosyasi",
+  "version": "0.14.1",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "@tesseract.js-data/tur": "1.0.0",
+    "tesseract.js": "7.0.0"
+  }
+}
