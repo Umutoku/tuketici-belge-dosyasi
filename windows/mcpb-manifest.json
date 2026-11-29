@@ -1,0 +1,30 @@
+{
+  "manifest_version": "0.3",
+  "name": "tuketici-belge-dosyasi",
+  "display_name": "Tüketici Belge Dosyası",
+  "version": "0.14.1",
+  "description": "Yerel OCR ile tüketici belgelerini inceleyin, kaynak kutularını ve onaylı ek paketini oluşturun. Windows x64.",
+  "long_description": "Windows x64 için Türkçe OCR ve kaynaklı kronoloji. Belgeler MCP sunucusu tarafından yerelde işlenir. Belge içeriğini uzak bir hizmete göndermeyen bir MCP istemcisi kullanın.",
+  "author": { "name": "Umut Oku", "url": "https://github.com/Umutoku" },
+  "repository": { "type": "git", "url": "https://github.com/Umutoku/tuketici-belge-dosyasi" },
+  "homepage": "https://github.com/Umutoku/tuketici-belge-dosyasi",
+  "license": "MIT",
+  "compatibility": { "platforms": ["win32"] },
+  "server": {
+    "type": "binary",
+    "entry_point": "runtime/python/python.exe",
+    "mcp_config": {
+      "command": "${__dirname}/runtime/python/python.exe",
+      "args": ["-B", "-s", "-X", "utf8", "${__dirname}/app/mcp_server.py", "--root", "${user_config.belge_klasoru}"],
+      "env": { "PATH": "${__dirname}/runtime/node", "NODE_PATH": "" }
+    }
+  },
+  "user_config": {
+    "belge_klasoru": {
+      "type": "directory",
+      "title": "Belge klasörü",
+      "description": "Sunucunun tarayacağı belgeleri içeren yerel klasörü seçin.",
+      "required": true
+    }
+  }
+}
